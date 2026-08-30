@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run pack:check
+
+  action-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          target: src/cli.ts
+          strict: false
+      - uses: ./
+        with:
+          target: src/cli.ts
+          agent: all
+          strict: false
+          format: html
+          out: agentwhy-ci.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agentwhy-ci-report
+          path: agentwhy-ci.html
+
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node dist/cli.js demo --out agentwhy-demo.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agentwhy-demo
+          path: agentwhy-demo.html

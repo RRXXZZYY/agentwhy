@@ -1,0 +1,48 @@
+name: AgentWhy
+description: Explain and lint the AI coding-agent instructions that apply to one repository target.
+author: RRXXZZYY
+branding:
+  icon: layers
+  color: blue
+inputs:
+  target:
+    description: Repository-relative file or directory to explain.
+    required: true
+  agent:
+    description: Agent profile name or all.
+    required: false
+    default: codex
+  strict:
+    description: Fail when an error or warning is found.
+    required: false
+    default: "true"
+  format:
+    description: pretty, json, html, or sarif.
+    required: false
+    default: pretty
+  out:
+    description: Optional output file. Leave empty to print the report.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Build AgentWhy
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --ignore-scripts
+        npm run build
+    - name: Explain instruction provenance
+      shell: bash
+      env:
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_AGENT: ${{ inputs.agent }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_OUT: ${{ inputs.out }}
+      run: |
+        args=(explain "$INPUT_TARGET" --root "$GITHUB_WORKSPACE" --agent "$INPUT_AGENT" --format "$INPUT_FORMAT")
+        if [[ "$INPUT_STRICT" == "true" ]]; then args+=(--strict); fi
+        if [[ -n "$INPUT_OUT" ]]; then args+=(--out "$INPUT_OUT"); fi
+        node "$GITHUB_ACTION_PATH/dist/cli.js" "${args[@]}"
