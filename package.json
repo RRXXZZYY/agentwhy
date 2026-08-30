@@ -26,8 +26,8 @@
     "demo": "node dist/cli.js demo --out agentwhy-demo.html",
     "lint": "tsc -p tsconfig.json --noEmit",
     "prepare": "npm run build",
-    "test": "npm run build && node --test --test-reporter=spec test/*.test.mjs",
-    "test:coverage": "npm run build && node --test --experimental-test-coverage --test-reporter=spec test/*.test.mjs",
+    "test": "npm run build && node --test --test-reporter=spec test/agentwhy.test.mjs test/cli.test.mjs",
+    "test:coverage": "npm run build && node --test --experimental-test-coverage --test-reporter=spec test/agentwhy.test.mjs test/cli.test.mjs",
     "pack:check": "npm pack --dry-run"
   },
   "engines": {
