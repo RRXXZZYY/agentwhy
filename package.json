@@ -53,7 +53,7 @@
   },
   "homepage": "https://github.com/RRXXZZYY/agentwhy#readme",
   "devDependencies": {
-    "@types/node": "^24.3.0",
+    "@types/node": "^24.13.4",
     "typescript": "^5.9.2"
   }
 }
